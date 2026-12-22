@@ -64,7 +64,7 @@ table{width:100%;border-collapse:collapse}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 thead th{background:var(--bg);font-size:.85rem;color:var(--muted)}
 .src{margin:10px 0 0;color:var(--muted);font-size:.82rem}
-.gap{height:16px}.ed{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.ed label{display:block;font-size:.85rem;color:var(--muted)}.ed input{width:100%;padding:8px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:3px}.act{padding:9px 14px;font:inherit;background:var(--bar);color:#fff;border:0;border-radius:3px;cursor:pointer;margin-right:6px}
+.gap{height:16px}.ed{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.tkb input{width:min(420px,100%);padding:8px;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:3px;margin:8px 6px 0 0}.ph{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.ph img{width:60px;height:80px;object-fit:cover;border:1px solid var(--line)}.ed label{display:block;font-size:.85rem;color:var(--muted)}.ed input{width:100%;padding:8px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:3px}.act{padding:9px 14px;font:inherit;background:var(--bar);color:#fff;border:0;border-radius:3px;cursor:pointer;margin-right:6px}
 </style>
 </head>
 <body>
@@ -91,7 +91,7 @@ let X={};try{X=JSON.parse(localStorage.getItem('uv')||'{}')}catch(e){}
 const FL=['h','job','place','img','credit'];
 const ap=o=>D.forEach(c=>{const v=o&&o[c.id];if(v)FL.forEach(k=>{if(typeof v[k]==='string')c[k]=v[k]})});
 ap(X);
-fetch('veri.json').then(r=>r.ok?r.json():{}).then(j=>{ap(j);ap(X);route()}).catch(()=>{});
+fetch('veri.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{ap(j);ap(X);route()}).catch(()=>{});
 const sun=c=>c.pl[0].s, ini=n=>n.split(" ").map(w=>w[0]).join("");
 const age=c=>{const n=new Date(),[y,m,d]=c.ymd;let a=n.getFullYear()-y;if(n.getMonth()+1<m||(n.getMonth()+1===m&&n.getDate()<d))a--;return a};
 const tbd='<span style="color:var(--muted)">güncellenecek</span>';
@@ -126,9 +126,32 @@ function detail(c){
 }
 function admin(){
   document.title='Yönetim – Ünlüveri';
-  const F=[['h','Boy (örn. 170 cm)'],['job','Meslek'],['place','Doğum yeri'],['img','Fotoğraf dosyası (örn. seray-sever.jpg)'],['credit','Fotoğraf kaynağı (örn. Fotoğraf: Ad Soyad, CC BY-SA 4.0, Wikimedia Commons)']];
-  app.innerHTML=`<div class='crumb'><a href='#'>Ana sayfa</a> › Yönetim</div><div class='box'><h1>Bilgileri düzenle</h1><p class='src'>Yazdıkların bu tarayıcıda otomatik saklanır. Ziyaretçilere göstermek için “Dışa aktar” ile veri.json dosyasını indirip sitenin klasörüne yükle.</p>${D.map(c=>`<h2 class='hd' style='margin-top:18px'>${c.name}</h2><div class='ed'>${F.map(([k,l])=>`<label>${l}<input data-id='${c.id}' data-k='${k}' value='${(c[k]||'').replace(/'/g,'&#39;')}'></label>`).join('')}</div>`).join('')}<p style='margin-top:18px'><button class='act' id='ex'>Dışa aktar (veri.json)</button><button class='act' id='rs'>Değişikliklerimi sıfırla</button></p></div>`;
+  let hasTok=false;try{hasTok=!!localStorage.getItem('uvtok')}catch(e){}
+  const F=[['h','Boy (örn. 170 cm)'],['job','Meslek'],['place','Doğum yeri'],['credit','Fotoğraf kaynağı (örn. Fotoğraf: Ad Soyad, CC BY-SA 4.0, Wikimedia Commons)']];
+  app.innerHTML=`<div class='crumb'><a href='#'>Ana sayfa</a> › Yönetim</div><div class='box'><h1>Bilgileri düzenle</h1><p class='src'>Yazdıkların bu tarayıcıda otomatik saklanır. Ziyaretçilere göstermek için “Dışa aktar” ile veri.json dosyasını indirip sitenin klasörüne yükle.</p>${D.map(c=>`<h2 class='hd' style='margin-top:18px'>${c.name}</h2><div class='ph'>${c.img?`<img src='${c.img}'>`:''}<label class='act'>Fotoğraf seç<input type='file' accept='image/*' data-ph='${c.id}' hidden></label>${c.img?`<button class='act' data-rm='${c.id}'>Fotoğrafı kaldır</button>`:''}</div><div class='ed'>${F.map(([k,l])=>`<label>${l}<input data-id='${c.id}' data-k='${k}' value='${(c[k]||'').replace(/'/g,'&#39;')}'></label>`).join('')}</div>`).join('')}<p class='src' id='msg'></p><p style='margin-top:18px'><button class='act' id='pub'>Siteyi güncelle</button><button class='act' id='ex'>Dışa aktar (veri.json)</button><button class='act' id='rs'>Değişikliklerimi sıfırla</button></p><div class='note tkb' style='margin-top:18px'><b>Tek tıkla güncelleme için bir kerelik kurulum:</b> GitHub erişim anahtarını (token) yapıştır, sadece bu tarayıcıda saklanır. Kimseyle paylaşma.<br><input type='password' id='tk' autocomplete='off' placeholder='${hasTok?'Anahtar kayıtlı. Değiştirmek için yenisini yapıştır':'github_pat_...'}'><button class='act' id='tks'>Anahtarı kaydet</button></div></div>`;
   app.querySelectorAll('input[data-k]').forEach(i=>i.oninput=()=>{const c=D.find(x=>x.id===i.dataset.id);c[i.dataset.k]=i.value;X[c.id]=X[c.id]||{};X[c.id][i.dataset.k]=i.value;try{localStorage.setItem('uv',JSON.stringify(X))}catch(e){}});
+  const setImg=(id,v)=>{const c=D.find(x=>x.id===id);c.img=v;X[id]=X[id]||{};X[id].img=v;try{localStorage.setItem('uv',JSON.stringify(X))}catch(e){document.getElementById('msg').textContent='Tarayıcı belleği doldu, bu fotoğraf kaydedilemedi. Daha küçük bir fotoğraf dene.'}};
+  app.querySelectorAll('input[data-ph]').forEach(i=>i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const W=360,H=480,cv=document.createElement('canvas');cv.width=W;cv.height=H;const s=Math.max(W/im.width,H/im.height),w=im.width*s,h=im.height*s;cv.getContext('2d').drawImage(im,(W-w)/2,(H-h)/2,w,h);setImg(i.dataset.ph,cv.toDataURL('image/jpeg',0.82));admin()};im.src=r.result};r.readAsDataURL(f)});
+  app.querySelectorAll('button[data-rm]').forEach(b=>b.onclick=()=>{setImg(b.dataset.rm,'');admin()});
+  document.getElementById('tks').onclick=()=>{const v=document.getElementById('tk').value.trim();const m=document.getElementById('msg');if(!v){m.textContent='Önce anahtarı yapıştır.';return}try{localStorage.setItem('uvtok',v);m.textContent='Anahtar bu tarayıcıya kaydedildi. Şimdi “Siteyi güncelle” butonunu kullanabilirsin.'}catch(e){m.textContent='Anahtar kaydedilemedi.'}};
+  document.getElementById('pub').onclick=async()=>{
+    const m=document.getElementById('msg');let tk='';try{tk=localStorage.getItem('uvtok')||''}catch(e){}
+    if(!tk){m.textContent='Önce aşağıdaki kutuya GitHub anahtarını yapıştırıp kaydet.';return}
+    m.textContent='Güncelleniyor…';
+    try{
+      const o={};D.forEach(c=>{o[c.id]={h:c.h||'',job:c.job||'',place:c.place,img:c.img||'',credit:c.credit||''}});
+      const body=JSON.stringify(o,null,1);
+      const u='https://api.github.com/repos/unluveri/unluveri.github.io/contents/';
+      const hd={Authorization:'Bearer '+tk,Accept:'application/vnd.github+json'};
+      const l=await fetch(u+'?ref=main',{headers:hd});
+      if(l.status===401){m.textContent='Anahtar geçersiz ya da süresi dolmuş. Yenisini oluşturup kaydet.';return}
+      if(!l.ok){m.textContent='GitHub erişimi reddetti ('+l.status+'). Anahtarın bu repo için “Contents: Read and write” iznine sahip olmalı.';return}
+      const ls=await l.json();const ex=ls.find(x=>x.name==='veri.json');
+      const bytes=new TextEncoder().encode(body);let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));
+      const pr=await fetch(u+'veri.json',{method:'PUT',headers:hd,body:JSON.stringify({message:'Bilgileri güncelle',content:btoa(bin),branch:'main',...(ex?{sha:ex.sha}:{})})});
+      m.textContent=pr.ok?'Tamam! Değişiklikler GitHub’a gönderildi. Site 1-2 dakika içinde güncellenir (Ctrl+F5).':'Güncelleme başarısız ('+pr.status+'). Anahtarın izinlerini kontrol et.';
+    }catch(e){m.textContent='Bağlantı hatası. İnternetini kontrol edip tekrar dene.'}
+  };
   document.getElementById('ex').onclick=()=>{const o={};D.forEach(c=>{o[c.id]={h:c.h||'',job:c.job||'',place:c.place,img:c.img||'',credit:c.credit||''}});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a.download='veri.json';a.click()};
   const rs=document.getElementById('rs');let sure=false;
   rs.onclick=()=>{if(!sure){sure=true;rs.textContent='Emin misin? Tekrar tıkla';return}try{localStorage.removeItem('uv')}catch(e){}location.reload()};
