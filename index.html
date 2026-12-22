@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ünlüveri – Türk ünlülerin doğum haritaları</title>
+<meta name="claude:search" content="Ünlüveri, Türk ünlülerin burcunu, doğum tarihini ve gezegen konumlarını gösteren sade bir veritabanı taslağı. Ünlü adıyla arama yapılır, Güneş burcuna göre filtrelenir. Her ünlünün sayfasında bilgi listesi ve gezegen tablosu bulunur. CelebHeights benzeri mavi çubuklu, kart ızgaralı tasarım.">
+<style>
+:root{
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --bar:#1d4f91;--bar2:#17406f;--bg:#eef1f5;--panel:#fff;--ink:#222a38;--muted:#6a7385;--line:#d5dae3;--link:#1d4f91;
+  --fire:#c8452f;--earth:#5f7a3a;--air:#b8860b;--water:#2f6f9f;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --bar:#102c52;--bar2:#0b2040;--bg:#12161f;--panel:#1b2130;--ink:#e6e9f2;--muted:#98a1b8;--line:#2d3548;--link:#8db8f0;
+  --fire:#d9604a;--earth:#7c9c52;--air:#c79d2b;--water:#4a8dc0}}
+:root[data-theme="dark"]{color-scheme:dark;--bar:#102c52;--bar2:#0b2040;--bg:#12161f;--panel:#1b2130;--ink:#e6e9f2;--muted:#98a1b8;--line:#2d3548;--link:#8db8f0;--fire:#d9604a;--earth:#7c9c52;--air:#c79d2b;--water:#4a8dc0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Arial,Helvetica,sans-serif}
+a{color:var(--link)}
+.bar{background:var(--bar);color:#fff}
+.bar .in{max-width:980px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{font:700 1.35rem Arial,sans-serif;color:#fff;text-decoration:none;letter-spacing:-.2px}
+.logo span{font-weight:400;opacity:.8}
+.bar form{flex:1;min-width:200px;display:flex}
+.bar input{flex:1;padding:9px 12px;font:inherit;border:0;border-radius:3px 0 0 3px;background:#fff;color:#222a38}
+.bar button.go{padding:0 14px;border:0;border-radius:0 3px 3px 0;background:var(--bar2);color:#fff;font:inherit;cursor:pointer}
+.nav{background:var(--bar2)}
+.nav .in{max-width:980px;margin:0 auto;padding:0 14px;display:flex;overflow-x:auto;scrollbar-width:thin}
+.nav button{flex:none;padding:9px 11px;border:0;background:none;color:#cfdcf1;font:inherit;font-size:.88rem;cursor:pointer;border-bottom:3px solid transparent}
+.nav button[aria-pressed=true]{color:#fff;border-bottom-color:#fff;font-weight:700}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #ffc94d;outline-offset:2px}
+main{max-width:980px;margin:16px auto 40px;padding:0 14px}
+.box{background:var(--panel);border:1px solid var(--line);padding:16px 18px}
+h1,h2,h3{margin:0}
+.hd{font-size:1.15rem;font-weight:700;padding-bottom:8px;margin-bottom:14px;border-bottom:2px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 14px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:520px){.grid{grid-template-columns:repeat(2,1fr)}}
+.card{text-decoration:none;color:inherit;display:block}
+.tile{aspect-ratio:3/4;background:var(--el);position:relative;display:grid;place-items:center;overflow:hidden;color:#fff}
+.tile .m{font:700 3.4rem Arial,sans-serif;opacity:.95}
+.tile .gl{position:absolute;right:8px;bottom:2px;font-size:2.6rem;opacity:.28}
+.card .nm{display:block;margin-top:7px;font-weight:700;color:var(--link);line-height:1.25}
+.card:hover .nm{text-decoration:underline}
+.card .sg{display:block;font-size:.9rem}
+.card .dt{display:block;font-size:.82rem;color:var(--muted)}
+.empty{color:var(--muted);padding:10px 0}
+.crumb{font-size:.85rem;color:var(--muted);margin-bottom:10px}
+.crumb a{text-decoration:none}
+h1{font-size:1.5rem;line-height:1.25;margin-bottom:14px}
+.cols{display:flex;gap:20px;align-items:flex-start}
+@media(max-width:560px){.cols{flex-direction:column}}
+.cols .tile{width:200px;flex:none}
+.facts{flex:1;width:100%;margin:0;padding:0;list-style:none}
+.facts li{padding:8px 0;border-bottom:1px solid var(--line)}
+.facts li:last-child{border:0}
+.facts b{display:inline-block;min-width:120px;font-weight:700}
+.big{font-size:1.25rem;font-weight:700}
+.note{margin:18px 0;padding:10px 14px;background:var(--bg);border-left:4px solid var(--air);font-size:.9rem}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+thead th{background:var(--bg);font-size:.85rem;color:var(--muted)}
+.src{margin:10px 0 0;color:var(--muted);font-size:.82rem}
+.gap{height:16px}.ed{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.ed label{display:block;font-size:.85rem;color:var(--muted)}.ed input{width:100%;padding:8px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:3px}.act{padding:9px 14px;font:inherit;background:var(--bar);color:#fff;border:0;border-radius:3px;cursor:pointer;margin-right:6px}
+</style>
+</head>
+<body>
+<div class="bar"><div class="in">
+<a class="logo" href="#" id="logo">Ünlü<span>veri</span></a>
+<form id="sf" role="search"><input type="search" id="q" placeholder="Ünlü ara…" aria-label="Ünlü ara"><button class="go" type="submit">Ara</button></form>
+</div></div>
+<nav class="nav" aria-label="Güneş burcuna göre filtrele"><div class="in" id="nav"></div></nav>
+<main id="app"></main>
+<script>
+const S=["Koç","Boğa","İkizler","Yengeç","Aslan","Başak","Terazi","Akrep","Yay","Oğlak","Kova","Balık"];
+const G="♈♉♊♋♌♍♎♏♐♑♒♓";
+const EL=["var(--fire)","var(--earth)","var(--air)","var(--water)"];
+const EN=["Ateş","Toprak","Hava","Su"];
+const PG={"Güneş":"☉","Merkür":"☿","Venüs":"♀","Mars":"♂","Jüpiter":"♃","Satürn":"♄","Uranüs":"♅","Neptün":"♆","Plüton":"♇"};
+const P=a=>a.map(x=>({n:x[0],s:x[1],d:x[2],m:x[3],r:!!x[4]}));
+const D=[
+{id:"seray-sever",ymd:[1973,2,27],h:"",job:"",name:"Seray Sever",date:"27 Şubat 1973",place:"İstanbul",pl:P([["Güneş",11,8,41],["Merkür",11,26,34],["Venüs",10,28,18],["Mars",9,10,37],["Jüpiter",10,0,51],["Satürn",2,13,49],["Uranüs",6,22,38,1],["Neptün",8,7,25],["Plüton",6,3,43,1]])},
+{id:"gamze-ozcelik",ymd:[1982,8,26],h:"",job:"",name:"Gamze Özçelik",date:"26 Ağustos 1982",place:"İstanbul",pl:P([["Güneş",5,2,48],["Merkür",5,27,42],["Venüs",4,14,35],["Mars",7,13,46],["Jüpiter",7,5,16],["Satürn",6,19,7],["Uranüs",8,0,42],["Neptün",8,24,18,1],["Plüton",6,24,53]])},
+{id:"gul-golge",ymd:[1981,9,28],h:"",job:"",name:"Gül Gölge",date:"28 Eylül 1981",place:"İzmir",pl:P([["Güneş",6,5,9],["Merkür",7,0,41],["Venüs",7,17,53],["Mars",4,16,25],["Jüpiter",6,17,20],["Satürn",6,11,53],["Uranüs",7,27,18],["Neptün",8,22,15],["Plüton",6,23,30]])},
+{id:"pelin-cift",ymd:[1978,11,26],h:"",job:"",name:"Pelin Çift",date:"26 Kasım 1978",place:"İzmir",pl:P([["Güneş",8,3,45],["Merkür",8,21,37,1],["Venüs",7,7,26,1],["Mars",8,17,45],["Jüpiter",4,9,4,1],["Satürn",5,13,12],["Uranüs",7,17,46],["Neptün",8,17,30],["Plüton",6,18,19,1]])}
+];
+let X={};try{X=JSON.parse(localStorage.getItem('uv')||'{}')}catch(e){}
+const FL=['h','job','place'];
+const ap=o=>D.forEach(c=>{const v=o&&o[c.id];if(v)FL.forEach(k=>{if(typeof v[k]==='string')c[k]=v[k]})});
+ap(X);
+fetch('veri.json').then(r=>r.ok?r.json():{}).then(j=>{ap(j);ap(X);route()}).catch(()=>{});
+const sun=c=>c.pl[0].s, ini=n=>n.split(" ").map(w=>w[0]).join("");
+const age=c=>{const n=new Date(),[y,m,d]=c.ymd;let a=n.getFullYear()-y;if(n.getMonth()+1<m||(n.getMonth()+1===m&&n.getDate()<d))a--;return a};
+const tbd='<span style="color:var(--muted)">güncellenecek</span>';
+const pos=p=>`${p.d}°${String(p.m).padStart(2,"0")}′${p.r?" R":""}`;
+const app=document.getElementById("app"),qi=document.getElementById("q"),nav=document.getElementById("nav");
+let f=-1;
+const tile=c=>`<div class="tile" style="--el:${EL[sun(c)%4]}"><span class="m">${ini(c.name)}</span><span class="gl">${G[sun(c)]}</span></div>`;
+const card=c=>`<a class="card" href="#${c.id}">${tile(c)}<span class="nm">${c.name}</span><span class="sg">${G[sun(c)]} ${S[sun(c)]}</span><span class="dt">${c.date}</span></a>`;
+function drawNav(){nav.innerHTML=`<button aria-pressed="${f<0}" data-f="-1">Tümü</button>`+S.map((s,i)=>`<button aria-pressed="${f===i}" data-f="${i}">${G[i]} ${s}</button>`).join("");
+  nav.querySelectorAll("button").forEach(b=>b.onclick=()=>{f=+b.dataset.f;if(location.hash)location.hash="";else route()})}
+function list(){
+  const q=qi.value.toLocaleLowerCase("tr").trim();
+  const it=D.filter(c=>c.name.toLocaleLowerCase("tr").includes(q)&&(f<0||sun(c)===f));
+  const t=f>=0?`${S[f]} burcu ünlüleri`:q?`“${qi.value.trim()}” için sonuçlar`:"Son eklenen ünlüler";
+  app.innerHTML=`<div class="box"><h2 class="hd">${t}</h2>${it.length?`<div class="grid">${it.map(card).join("")}</div>`:'<p class="empty">Eşleşen ünlü yok. Aramayı kısaltın ya da burç filtresini “Tümü” yapın.</p>'}</div>`;
+}
+function detail(c){
+  const s=sun(c),o=D.filter(x=>x!==c);
+  app.innerHTML=`<div class="crumb"><a href="#">Ana sayfa</a> › ${c.name}</div>
+  <div class="box"><h1>${c.name} Burcu ve Doğum Haritası</h1>
+  <div class="cols">${tile(c)}<ul class="facts">
+  <li><b>Güneş burcu:</b> <span class="big">${G[s]} ${S[s]}</span></li>
+  <li><b>Doğum tarihi:</b> ${c.date} (${age(c)} yaşında)</li><li><b>Meslek:</b> ${c.job||tbd}</li><li><b>Boy:</b> ${c.h||tbd}</li><li><b>Doğum yeri:</b> ${c.place}</li>
+  <li><b>Element:</b> ${EN[s%4]}</li><li><b>Doğum saati:</b> Bilinmiyor</li>
+  <li><b>Ay ve yükselen:</b> güncellenecek</li></ul></div>
+  <div class="note">Doğum saati kayıtlı olmadığı için Ay burcu ve yükselen şimdilik gösterilmiyor.</div>
+  <h2 class="hd">Gezegen konumları</h2>
+  <div class="tw"><table><thead><tr><th></th><th>Gezegen</th><th>Burç</th><th>Derece</th></tr></thead><tbody>${c.pl.map(p=>`<tr><td>${PG[p.n]}</td><td>${p.n}</td><td>${G[p.s]} ${S[p.s]}</td><td>${pos(p)}</td></tr>`).join("")}</tbody></table></div>
+  <p class="src">Kaynak: Astro.com. R harfi gezegenin geri hareketli olduğunu gösterir.</p></div>
+  <div class="gap"></div><div class="box"><h2 class="hd">Diğer ünlüler</h2><div class="grid">${o.map(card).join("")}</div></div>`;
+  document.title=c.name+" Burcu ve Doğum Haritası – Ünlüveri";window.scrollTo(0,0);
+}
+function admin(){
+  document.title='Yönetim – Ünlüveri';
+  const F=[['h','Boy (örn. 170 cm)'],['job','Meslek'],['place','Doğum yeri']];
+  app.innerHTML=`<div class='crumb'><a href='#'>Ana sayfa</a> › Yönetim</div><div class='box'><h1>Bilgileri düzenle</h1><p class='src'>Yazdıkların bu tarayıcıda otomatik saklanır. Ziyaretçilere göstermek için “Dışa aktar” ile veri.json dosyasını indirip sitenin klasörüne yükle.</p>${D.map(c=>`<h2 class='hd' style='margin-top:18px'>${c.name}</h2><div class='ed'>${F.map(([k,l])=>`<label>${l}<input data-id='${c.id}' data-k='${k}' value='${(c[k]||'').replace(/'/g,'&#39;')}'></label>`).join('')}</div>`).join('')}<p style='margin-top:18px'><button class='act' id='ex'>Dışa aktar (veri.json)</button><button class='act' id='rs'>Değişikliklerimi sıfırla</button></p></div>`;
+  app.querySelectorAll('input[data-k]').forEach(i=>i.oninput=()=>{const c=D.find(x=>x.id===i.dataset.id);c[i.dataset.k]=i.value;X[c.id]=X[c.id]||{};X[c.id][i.dataset.k]=i.value;try{localStorage.setItem('uv',JSON.stringify(X))}catch(e){}});
+  document.getElementById('ex').onclick=()=>{const o={};D.forEach(c=>{o[c.id]={h:c.h||'',job:c.job||'',place:c.place}});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a.download='veri.json';a.click()};
+  const rs=document.getElementById('rs');let sure=false;
+  rs.onclick=()=>{if(!sure){sure=true;rs.textContent='Emin misin? Tekrar tıkla';return}try{localStorage.removeItem('uv')}catch(e){}location.reload()};
+}
+function route(){
+  const c=D.find(x=>x.id===location.hash.slice(1));
+  drawNav();
+  if(location.hash==='#yonetim')admin();else if(c)detail(c);else{document.title="Ünlüveri – Türk ünlülerin doğum haritaları";list()}
+}
+qi.oninput=()=>{if(location.hash)location.hash="";else list()};
+document.getElementById("sf").onsubmit=e=>{e.preventDefault();if(location.hash)location.hash="";else list()};
+addEventListener("hashchange",route);route();
+</script>
+</body>
+</html>
