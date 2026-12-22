@@ -110,5 +110,85 @@
     "r": false
    }
   ]
+ },
+ "hulya-avsar": {
+  "h": "1.62 cm",
+  "job": "Oyuncu",
+  "place": "Balikesir",
+  "img": "",
+  "credit": "",
+  "sex": "Kadın",
+  "name": "Hülya Avşar",
+  "date": "10 Ekim 1963",
+  "ymd": [
+   1963,
+   10,
+   10
+  ],
+  "pl": [
+   {
+    "n": "Güneş",
+    "s": 6,
+    "d": 16,
+    "m": 6,
+    "r": false
+   },
+   {
+    "n": "Merkür",
+    "s": 0,
+    "d": 1,
+    "m": 1,
+    "r": false
+   },
+   {
+    "n": "Venüs",
+    "s": 0,
+    "d": 1,
+    "m": 1,
+    "r": false
+   },
+   {
+    "n": "Mars",
+    "s": 0,
+    "d": 1,
+    "m": 1,
+    "r": false
+   },
+   {
+    "n": "Jüpiter",
+    "s": 0,
+    "d": 1,
+    "m": 1,
+    "r": false
+   },
+   {
+    "n": "Satürn",
+    "s": 0,
+    "d": 1,
+    "m": 1,
+    "r": false
+   },
+   {
+    "n": "Uranüs",
+    "s": 0,
+    "d": 1,
+    "m": 1,
+    "r": false
+   },
+   {
+    "n": "Neptün",
+    "s": 0,
+    "d": 2,
+    "m": 1,
+    "r": false
+   },
+   {
+    "n": "Plüton",
+    "s": 0,
+    "d": 1,
+    "m": 1,
+    "r": false
+   }
+  ]
  }
 }
