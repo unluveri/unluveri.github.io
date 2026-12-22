@@ -82,10 +82,10 @@ const EN=["Ateş","Toprak","Hava","Su"];
 const PG={"Güneş":"☉","Merkür":"☿","Venüs":"♀","Mars":"♂","Jüpiter":"♃","Satürn":"♄","Uranüs":"♅","Neptün":"♆","Plüton":"♇"};
 const P=a=>a.map(x=>({n:x[0],s:x[1],d:x[2],m:x[3],r:!!x[4]}));
 const D=[
-{id:"seray-sever",ymd:[1973,2,27],h:"",job:"",name:"Seray Sever",date:"27 Şubat 1973",place:"İstanbul",pl:P([["Güneş",11,8,41],["Merkür",11,26,34],["Venüs",10,28,18],["Mars",9,10,37],["Jüpiter",10,0,51],["Satürn",2,13,49],["Uranüs",6,22,38,1],["Neptün",8,7,25],["Plüton",6,3,43,1]])},
-{id:"gamze-ozcelik",ymd:[1982,8,26],h:"",job:"",name:"Gamze Özçelik",date:"26 Ağustos 1982",place:"İstanbul",pl:P([["Güneş",5,2,48],["Merkür",5,27,42],["Venüs",4,14,35],["Mars",7,13,46],["Jüpiter",7,5,16],["Satürn",6,19,7],["Uranüs",8,0,42],["Neptün",8,24,18,1],["Plüton",6,24,53]])},
-{id:"gul-golge",ymd:[1981,9,28],h:"",job:"",name:"Gül Gölge",date:"28 Eylül 1981",place:"İzmir",pl:P([["Güneş",6,5,9],["Merkür",7,0,41],["Venüs",7,17,53],["Mars",4,16,25],["Jüpiter",6,17,20],["Satürn",6,11,53],["Uranüs",7,27,18],["Neptün",8,22,15],["Plüton",6,23,30]])},
-{id:"pelin-cift",ymd:[1978,11,26],h:"",job:"",name:"Pelin Çift",date:"26 Kasım 1978",place:"İzmir",pl:P([["Güneş",8,3,45],["Merkür",8,21,37,1],["Venüs",7,7,26,1],["Mars",8,17,45],["Jüpiter",4,9,4,1],["Satürn",5,13,12],["Uranüs",7,17,46],["Neptün",8,17,30],["Plüton",6,18,19,1]])}
+{id:"seray-sever",ymd:[1973,2,27],h:"1.66",job:"",name:"Seray Sever",date:"27 Şubat 1973",place:"İstanbul",pl:P([["Güneş",11,8,41],["Merkür",11,26,34],["Venüs",10,28,18],["Mars",9,10,37],["Jüpiter",10,0,51],["Satürn",2,13,49],["Uranüs",6,22,38,1],["Neptün",8,7,25],["Plüton",6,3,43,1]])},
+{id:"gamze-ozcelik",ymd:[1982,8,26],h:"1.72",job:"",name:"Gamze Özçelik",date:"26 Ağustos 1982",place:"İstanbul",pl:P([["Güneş",5,2,48],["Merkür",5,27,42],["Venüs",4,14,35],["Mars",7,13,46],["Jüpiter",7,5,16],["Satürn",6,19,7],["Uranüs",8,0,42],["Neptün",8,24,18,1],["Plüton",6,24,53]])},
+{id:"gul-golge",ymd:[1981,9,28],h:"1.82",job:"",name:"Gül Gölge",date:"28 Eylül 1981",place:"İzmir",pl:P([["Güneş",6,5,9],["Merkür",7,0,41],["Venüs",7,17,53],["Mars",4,16,25],["Jüpiter",6,17,20],["Satürn",6,11,53],["Uranüs",7,27,18],["Neptün",8,22,15],["Plüton",6,23,30]])},
+{id:"pelin-cift",ymd:[1978,11,26],h:"1.66",job:"",name:"Pelin Çift",date:"26 Kasım 1978",place:"İzmir",pl:P([["Güneş",8,3,45],["Merkür",8,21,37,1],["Venüs",7,7,26,1],["Mars",8,17,45],["Jüpiter",4,9,4,1],["Satürn",5,13,12],["Uranüs",7,17,46],["Neptün",8,17,30],["Plüton",6,18,19,1]])}
 ];
 let X={};try{X=JSON.parse(localStorage.getItem('uv')||'{}')}catch(e){}
 const FL=['h','job','place'];
