@@ -76,9 +76,10 @@ thead th{background:var(--bg);font-size:.85rem;color:var(--muted)}
 <main id="app"></main>
 <script>
 const S=["Koç","Boğa","İkizler","Yengeç","Aslan","Başak","Terazi","Akrep","Yay","Oğlak","Kova","Balık"];
-const G="♈♉♊♋♌♍♎♏♐♑♒♓";
+let G="♈♉♊♋♌♍♎♏♐♑♒♓";
 const EL=["var(--fire)","var(--earth)","var(--air)","var(--water)"];
 const EN=["Ateş","Toprak","Hava","Su"];
+G=[...G];G[-1]='';S[-1]='Bilinmiyor';EL[-1]='var(--muted)';EN[-1]='Bilinmiyor';
 const PG={"Güneş":"☉","Merkür":"☿","Venüs":"♀","Mars":"♂","Jüpiter":"♃","Satürn":"♄","Uranüs":"♅","Neptün":"♆","Plüton":"♇"};
 const P=a=>a.map(x=>({n:x[0],s:x[1],d:x[2],m:x[3],r:!!x[4]}));
 const D=[
@@ -88,12 +89,12 @@ const D=[
 {id:"pelin-cift",ymd:[1978,11,26],h:"",job:"",name:"Pelin Çift",date:"26 Kasım 1978",place:"İzmir",pl:P([["Güneş",8,3,45],["Merkür",8,21,37,1],["Venüs",7,7,26,1],["Mars",8,17,45],["Jüpiter",4,9,4,1],["Satürn",5,13,12],["Uranüs",7,17,46],["Neptün",8,17,30],["Plüton",6,18,19,1]])}
 ];
 let X={};try{X=JSON.parse(localStorage.getItem('uv')||'{}')}catch(e){}
-const FL=['h','job','place','img','credit','sex'];
+const FL=['h','job','place','img','credit','sex','name','date'];
 const DEL={};const sv=()=>{try{localStorage.setItem('uv',JSON.stringify(X))}catch(e){}};
-const ap=o=>{if(!o)return;Object.keys(o).forEach(id=>{const v=o[id];if(!v)return;let i=D.findIndex(x=>x.id===id);if(v.del){DEL[id]=1;if(i>=0)D.splice(i,1);return}if(i<0&&v.name&&v.ymd&&v.pl){D.push({id,name:v.name,date:v.date,ymd:v.ymd,place:v.place||'',h:'',job:'',pl:v.pl,isNew:true});i=D.length-1}if(i>=0)FL.forEach(k=>{if(typeof v[k]==='string')D[i][k]=v[k]})})};
+const ap=o=>{if(!o)return;Object.keys(o).forEach(id=>{const v=o[id];if(!v)return;let i=D.findIndex(x=>x.id===id);if(v.del){DEL[id]=1;if(i>=0)D.splice(i,1);return}if(i<0&&v.name&&v.pl){D.push({id,name:v.name,date:v.date||'',ymd:v.ymd||null,place:v.place||'',h:'',job:'',pl:v.pl,isNew:true});i=D.length-1}if(i>=0){FL.forEach(k=>{if(typeof v[k]==='string')D[i][k]=v[k]});if('ymd' in v)D[i].ymd=v.ymd;if(Array.isArray(v.pl))D[i].pl=v.pl}})};
 ap(X);
 fetch('veri.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{ap(j);ap(X);route()}).catch(()=>{});
-const sun=c=>c.pl[0].s, ini=n=>n.split(" ").map(w=>w[0]).join("");
+const sun=c=>c.pl&&c.pl[0]?c.pl[0].s:-1, ini=n=>n.split(" ").map(w=>w[0]).join("");
 const age=c=>{const n=new Date(),[y,m,d]=c.ymd;let a=n.getFullYear()-y;if(n.getMonth()+1<m||(n.getMonth()+1===m&&n.getDate()<d))a--;return a};
 const tbd='<span style="color:var(--muted)">güncellenecek</span>';
 const pos=p=>`${p.d}°${String(p.m).padStart(2,"0")}′${p.r?" R":""}`;
@@ -115,12 +116,12 @@ function detail(c){
   <div class="box"><h1>${c.name} Burcu ve Doğum Haritası</h1>
   <div class="cols"><div>${tile(c)}${c.img&&c.credit?`<p class="src" style="max-width:200px">${c.credit}</p>`:''}</div><ul class="facts">
   <li><b>Güneş burcu:</b> <span class="big">${G[s]} ${S[s]}</span></li>
-  <li><b>Doğum tarihi:</b> ${c.date} (${age(c)} yaşında)</li><li><b>Meslek:</b> ${c.job||tbd}</li><li><b>Boy:</b> ${c.h||tbd}</li><li><b>Doğum yeri:</b> ${c.place}</li>
+  <li><b>Doğum tarihi:</b> ${c.ymd?c.date+' ('+age(c)+' yaşında)':'Bilinmiyor'}</li><li><b>Meslek:</b> ${c.job||tbd}</li><li><b>Boy:</b> ${c.h||tbd}</li><li><b>Doğum yeri:</b> ${c.place}</li>
   <li><b>Element:</b> ${EN[s%4]}</li><li><b>Doğum saati:</b> Bilinmiyor</li>
   <li><b>Ay ve yükselen:</b> güncellenecek</li></ul></div>
   <div class="note">Doğum saati kayıtlı olmadığı için Ay burcu ve yükselen şimdilik gösterilmiyor.</div>
   <h2 class="hd">Gezegen konumları</h2>
-  <div class="tw"><table><thead><tr><th></th><th>Gezegen</th><th>Burç</th><th>Derece</th></tr></thead><tbody>${c.pl.map(p=>`<tr><td>${PG[p.n]}</td><td>${p.n}</td><td>${G[p.s]} ${S[p.s]}</td><td>${pos(p)}</td></tr>`).join("")}</tbody></table></div>
+  ${c.pl&&c.pl.length?`<div class="tw"><table><thead><tr><th></th><th>Gezegen</th><th>Burç</th><th>Derece</th></tr></thead><tbody>${c.pl.map(p=>`<tr><td>${PG[p.n]}</td><td>${p.n}</td><td>${G[p.s]} ${S[p.s]}</td><td>${pos(p)}</td></tr>`).join("")}</tbody></table></div>`:'<p class="empty">Astroloji bilgisi henüz eklenmedi.</p>'}
   <p class="src">Kaynak: Astro.com. R harfi gezegenin geri hareketli olduğunu gösterir.</p></div>
   <div class="gap"></div><div class="box"><h2 class="hd">Diğer ünlüler</h2><div class="grid">${o.map(card).join("")}</div></div>`;
   document.title=c.name+" Burcu ve Doğum Haritası – Ünlüveri";window.scrollTo(0,0);
@@ -130,25 +131,43 @@ const PN=['Güneş','Merkür','Venüs','Mars','Jüpiter','Satürn','Uranüs','Ne
 const PE=['Sun','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto'];
 const SA=['Ari','Tau','Gem','Can','Leo','Vir','Lib','Sco','Sag','Cap','Aqu','Pis'];
 const slug=n=>n.toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ö/g,'o').replace(/ç/g,'c').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-const ent=c=>{const e={h:c.h||'',job:c.job||'',place:c.place,img:c.img||'',credit:c.credit||'',sex:c.sex||''};if(c.isNew){e.name=c.name;e.date=c.date;e.ymd=c.ymd;e.pl=c.pl}return e};
+const ent=c=>{const e={h:c.h||'',job:c.job||'',place:c.place,img:c.img||'',credit:c.credit||'',sex:c.sex||''};e.name=c.name;e.date=c.date||'';e.ymd=c.ymd||null;e.pl=c.pl||[];return e};
+const dstr=c=>c.ymd?String(c.ymd[2]).padStart(2,'0')+'.'+String(c.ymd[1]).padStart(2,'0')+'.'+c.ymd[0]:'';
+function newRe(){return /(Sun|Mercury|Venus|Mars|Jupiter|Saturn|Uranus|Neptune|Pluto)[^\dA-Za-z\n]*(\d{1,2})[ \t]*°?[ \t]*(Ari|Tau|Gem|Can|Leo|Vir|Lib|Sco|Sag|Cap|Aqu|Pis)[a-z]*[ \t]*(\d{1,2})?[ \t]*['’′]?[ \t]*(\d{1,2})?[ \t]*[\x22”″]?[ \t]*(r)?/gi}
+function parsePl(t){const re=newRe(),out=[];let m;while((m=re.exec(t))){const i=PE.findIndex(x=>x.toLowerCase()===m[1].toLowerCase());if(i<0||out[i])continue;let s=SA.findIndex(x=>x.toLowerCase()===m[3].toLowerCase()),d=+m[2],mi=(+m[4]||0)+(+m[5]>=30?1:0);if(mi>=60){mi-=60;d++}if(d>=30){d=0;s=(s+1)%12}out[i]={n:PN[i],s,d,m:mi,r:!!m[6]}}return out.filter(Boolean)}
+function addCeleb(){
+  const g=k=>document.getElementById(k).value.trim(),msg=document.getElementById('nm');
+  const name=g('nn'),sex=g('ns');
+  if(!name||!sex){msg.textContent='Ad Soyad ve cinsiyet zorunlu.';return}
+  let ymd=null,date='';const ds=g('nd');
+  if(ds){const dm=ds.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);if(!dm||+dm[2]<1||+dm[2]>12||+dm[1]<1||+dm[1]>31){msg.textContent='Doğum tarihi gg.aa.yyyy biçiminde olmalı.';return}ymd=[+dm[3],+dm[2],+dm[1]];date=(+dm[1])+' '+AY[+dm[2]-1]+' '+dm[3]}
+  const filled=PN.filter((n,i)=>g('pd'+i)!==''||g('pm'+i)!=='').length;
+  if(filled&&filled<9){msg.textContent='Astroloji bilgisini ya tamamen doldur ya da tamamen boş bırak.';return}
+  const pl=filled?PN.map((n,i)=>({n,s:+g('ps'+i),d:+g('pd'+i),m:+g('pm'+i),r:document.getElementById('pr'+i).checked})):[];
+  const id=slug(name);if(!id||D.some(x=>x.id===id)){msg.textContent='Bu adla bir ünlü zaten var ya da ad geçersiz.';return}
+  const c={id,name,date,ymd,place:g('np'),h:g('nh'),job:g('nj'),sex,pl,isNew:true};
+  delete DEL[id];D.push(c);X[id]=ent(c);sv();admin();document.getElementById('msg').textContent='“'+name+'” eklendi. Yayınlamak için “Siteyi güncelle” de.'}
+function updBox(){const st="style='width:100%;padding:8px;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:3px'";return `<details style='margin:12px 0'><summary class='act' style='display:inline-block'>Astroloji bilgisini güncelle / temizle</summary><div class='box' style='margin-top:10px;background:var(--bg)'><p class='src'>Ünlü seç:</p><select id='us' ${st}>${D.map(c=>`<option value='${c.id}'>${c.name}</option>`).join('')}</select><p class='src'>Astro.com gezegen tablosunu yapıştır:</p><textarea id='ut' rows='5' ${st}></textarea><p><button class='act' id='ua'>Tablodan uygula</button><button class='act' id='uc'>Astrolojiyi temizle</button></p><p class='src' id='um'></p></div></details>`}
 function addBox(){
   const rows=PN.map((n,i)=>`<tr><td>${n}</td><td><select id='ps${i}'>${S.map((s,k)=>`<option value='${k}'>${s}</option>`).join('')}</select></td><td><input id='pd${i}' type='number' min='0' max='29' style='width:70px'></td><td><input id='pm${i}' type='number' min='0' max='59' style='width:70px'></td><td><input id='pr${i}' type='checkbox'></td></tr>`).join('');
-  return `<button class='act' id='addb'>+ Yeni ünlü ekle</button><div id='addf' hidden class='box' style='margin-top:12px;background:var(--bg)'><div class='ed'><label>Ad Soyad<input id='nn'></label><label>Doğum tarihi (gg.aa.yyyy)<input id='nd' placeholder='27.02.1973'></label><label>Doğum yeri<input id='np'></label><label>Cinsiyet<select id='ns'><option value=''>Belirtme</option><option>Kadın</option><option>Erkek</option></select></label><label>Boy (örn. 170 cm)<input id='nh'></label><label>Meslek<input id='nj'></label></div><p class='src'>Astro.com’daki gezegen tablosunu (Sun, Mercury… satırlarını) kopyalayıp buraya yapıştırırsan aşağıdaki kutular otomatik dolar.</p><textarea id='nt' rows='5'></textarea><p><button class='act' id='nf'>Tablodan doldur</button></p><div class='tw'><table><thead><tr><th>Gezegen</th><th>Burç</th><th>Derece</th><th>Dakika</th><th>R</th></tr></thead><tbody>${rows}</tbody></table></div><p class='src' id='nm'></p><p><button class='act' id='na'>Ünlüyü ekle</button></p></div>`}
+  return `<button class='act' id='addb'>+ Yeni ünlü ekle</button><div id='addf' hidden class='box' style='margin-top:12px;background:var(--bg)'><div class='ed'><label>Ad Soyad (zorunlu)<input id='nn'></label><label>Doğum tarihi (gg.aa.yyyy)<input id='nd' placeholder='27.02.1973'></label><label>Doğum yeri<input id='np'></label><label>Cinsiyet (zorunlu)<select id='ns'><option value=''>Seç…</option><option>Kadın</option><option>Erkek</option></select></label><label>Boy (örn. 170 cm)<input id='nh'></label><label>Meslek<input id='nj'></label></div><p class='src'>(İsteye bağlı) Astro.com’daki gezegen tablosunu (Sun, Mercury… satırlarını) kopyalayıp buraya yapıştırırsan aşağıdaki kutular otomatik dolar.</p><textarea id='nt' rows='5'></textarea><p><button class='act' id='nf'>Tablodan doldur</button></p><div class='tw'><table><thead><tr><th>Gezegen</th><th>Burç</th><th>Derece</th><th>Dakika</th><th>R</th></tr></thead><tbody>${rows}</tbody></table></div><p class='src' id='nm'></p><p><button class='act' id='na'>Ünlüyü ekle</button></p></div>`}
 function admin(){
   document.title='Yönetim – Ünlüveri';
   let hasTok=false;try{hasTok=!!localStorage.getItem('uvtok')}catch(e){}
-  const F=[['h','Boy (örn. 170 cm)'],['job','Meslek'],['place','Doğum yeri'],['sex','Cinsiyet (Kadın/Erkek)'],['credit','Fotoğraf kaynağı (örn. Fotoğraf: Ad Soyad, CC BY-SA 4.0, Wikimedia Commons)']];
-  app.innerHTML=`<div class='crumb'><a href='#'>Ana sayfa</a> › Yönetim</div><div class='box'><h1>Bilgileri düzenle</h1><p class='src'>Yazdıkların bu tarayıcıda otomatik saklanır. Ziyaretçilere göstermek için “Dışa aktar” ile veri.json dosyasını indirip sitenin klasörüne yükle.</p>${addBox()}${D.map(c=>`<h2 class='hd' style='margin-top:18px'>${c.name} <button class='act' data-del='${c.id}' style='font-size:.8rem;padding:4px 8px;background:var(--muted)'>Sil</button></h2><div class='ph'>${c.img?`<img src='${c.img}'>`:''}<label class='act'>Fotoğraf seç<input type='file' accept='image/*' data-ph='${c.id}' hidden></label>${c.img?`<button class='act' data-rm='${c.id}'>Fotoğrafı kaldır</button>`:''}</div><div class='ed'>${F.map(([k,l])=>`<label>${l}<input data-id='${c.id}' data-k='${k}' value='${(c[k]||'').replace(/'/g,'&#39;')}'></label>`).join('')}</div>`).join('')}<p class='src' id='msg'></p><p style='margin-top:18px'><button class='act' id='pub'>Siteyi güncelle</button><button class='act' id='ex'>Dışa aktar (veri.json)</button><button class='act' id='rs'>Değişikliklerimi sıfırla</button></p><div class='note tkb' style='margin-top:18px'><b>Tek tıkla güncelleme için bir kerelik kurulum:</b> GitHub erişim anahtarını (token) yapıştır, sadece bu tarayıcıda saklanır. Kimseyle paylaşma.<br><input type='password' id='tk' autocomplete='off' placeholder='${hasTok?'Anahtar kayıtlı. Değiştirmek için yenisini yapıştır':'github_pat_...'}'><button class='act' id='tks'>Anahtarı kaydet</button></div></div>`;
-  app.querySelectorAll('input[data-k]').forEach(i=>i.oninput=()=>{const c=D.find(x=>x.id===i.dataset.id);c[i.dataset.k]=i.value;X[c.id]=X[c.id]||{};X[c.id][i.dataset.k]=i.value;try{localStorage.setItem('uv',JSON.stringify(X))}catch(e){}});
+  const F=[['name','Ad Soyad'],['_d','Doğum tarihi (gg.aa.yyyy)'],['h','Boy (örn. 170 cm)'],['job','Meslek'],['place','Doğum yeri'],['sex','Cinsiyet (Kadın/Erkek)'],['credit','Fotoğraf kaynağı (örn. Fotoğraf: Ad Soyad, CC BY-SA 4.0, Wikimedia Commons)']];
+  app.innerHTML=`<div class='crumb'><a href='#'>Ana sayfa</a> › Yönetim</div><div class='box'><h1>Bilgileri düzenle</h1><p class='src'>Yazdıkların bu tarayıcıda otomatik saklanır. Ziyaretçilere göstermek için “Dışa aktar” ile veri.json dosyasını indirip sitenin klasörüne yükle.</p>${addBox()}${updBox()}${D.map(c=>`<h2 class='hd' style='margin-top:18px'>${c.name} <button class='act' data-del='${c.id}' style='font-size:.8rem;padding:4px 8px;background:var(--muted)'>Sil</button></h2><div class='ph'>${c.img?`<img src='${c.img}'>`:''}<label class='act'>Fotoğraf seç<input type='file' accept='image/*' data-ph='${c.id}' hidden></label>${c.img?`<button class='act' data-rm='${c.id}'>Fotoğrafı kaldır</button>`:''}</div><div class='ed'>${F.map(([k,l])=>`<label>${l}<input data-id='${c.id}' data-k='${k}' value='${(k==='_d'?dstr(c):(c[k]||'')).replace(/'/g,'&#39;')}'></label>`).join('')}</div>`).join('')}<p class='src' id='msg'></p><p style='margin-top:18px'><button class='act' id='pub'>Siteyi güncelle</button><button class='act' id='ex'>Dışa aktar (veri.json)</button><button class='act' id='rs'>Değişikliklerimi sıfırla</button></p><div class='note tkb' style='margin-top:18px'><b>Tek tıkla güncelleme için bir kerelik kurulum:</b> GitHub erişim anahtarını (token) yapıştır, sadece bu tarayıcıda saklanır. Kimseyle paylaşma.<br><input type='password' id='tk' autocomplete='off' placeholder='${hasTok?'Anahtar kayıtlı. Değiştirmek için yenisini yapıştır':'github_pat_...'}'><button class='act' id='tks'>Anahtarı kaydet</button></div></div>`;
+  app.querySelectorAll('input[data-k]').forEach(i=>i.oninput=()=>{const c=D.find(x=>x.id===i.dataset.id);const k=i.dataset.k;X[c.id]=X[c.id]||{};if(k==='_d'){const dm=i.value.trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);if(i.value.trim()===''){c.ymd=null;c.date='';X[c.id].ymd=null;X[c.id].date=''}else if(dm&&+dm[2]>=1&&+dm[2]<=12){c.ymd=[+dm[3],+dm[2],+dm[1]];c.date=(+dm[1])+' '+AY[dm[2]-1]+' '+dm[3];X[c.id].ymd=c.ymd;X[c.id].date=c.date}}else{c[k]=i.value;X[c.id][k]=i.value}try{localStorage.setItem('uv',JSON.stringify(X))}catch(e){}});
   const setImg=(id,v)=>{const c=D.find(x=>x.id===id);c.img=v;X[id]=X[id]||{};X[id].img=v;try{localStorage.setItem('uv',JSON.stringify(X))}catch(e){document.getElementById('msg').textContent='Tarayıcı belleği doldu, bu fotoğraf kaydedilemedi. Daha küçük bir fotoğraf dene.'}};
   app.querySelectorAll('input[data-ph]').forEach(i=>i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const W=360,H=480,cv=document.createElement('canvas');cv.width=W;cv.height=H;const s=Math.max(W/im.width,H/im.height),w=im.width*s,h=im.height*s;cv.getContext('2d').drawImage(im,(W-w)/2,(H-h)/2,w,h);setImg(i.dataset.ph,cv.toDataURL('image/jpeg',0.82));admin()};im.src=r.result};r.readAsDataURL(f)});
   app.querySelectorAll('button[data-rm]').forEach(b=>b.onclick=()=>{setImg(b.dataset.rm,'');admin()});
+  document.getElementById('ua').onclick=()=>{const c=D.find(x=>x.id===document.getElementById('us').value),um=document.getElementById('um');const pl=parsePl(document.getElementById('ut').value);if(pl.length<9){um.textContent=pl.length+' gezegen bulundu, 9 gerekli. Tabloyu tamamen kopyaladığından emin ol.';return}c.pl=pl;X[c.id]=X[c.id]||{};X[c.id].pl=pl;sv();admin();document.getElementById('msg').textContent=c.name+' için astroloji bilgisi güncellendi. Yayınlamak için “Siteyi güncelle” de.'};
+  document.getElementById('uc').onclick=()=>{const c=D.find(x=>x.id===document.getElementById('us').value);c.pl=[];X[c.id]=X[c.id]||{};X[c.id].pl=[];sv();admin();document.getElementById('msg').textContent=c.name+' için astroloji bilgisi temizlendi. Yayınlamak için “Siteyi güncelle” de.'};
   document.getElementById('addb').onclick=()=>{const f=document.getElementById('addf');f.hidden=!f.hidden};
-  document.getElementById('nf').onclick=()=>{const t=document.getElementById('nt').value;const re=/(Sun|Mercury|Venus|Mars|Jupiter|Saturn|Uranus|Neptune|Pluto)\s+(\d{1,2})\s*(Ari|Tau|Gem|Can|Leo|Vir|Lib|Sco|Sag|Cap|Aqu|Pis)\s*(\d{1,2})['’′]?\s*(\d{1,2})?[\x22”″]?[ \t]*(r)?/gi;let m,n=0;
+  document.getElementById('nf').onclick=()=>{const t=document.getElementById('nt').value;const re=newRe(),re0=/(Sun|Mercury|Venus|Mars|Jupiter|Saturn|Uranus|Neptune|Pluto)\s+(\d{1,2})\s*(Ari|Tau|Gem|Can|Leo|Vir|Lib|Sco|Sag|Cap|Aqu|Pis)\s*(\d{1,2})['’′]?\s*(\d{1,2})?[\x22”″]?[ \t]*(r)?/gi;let m,n=0;
     while((m=re.exec(t))){const i=PE.findIndex(x=>x.toLowerCase()===m[1].toLowerCase());let s=SA.findIndex(x=>x.toLowerCase()===m[3].toLowerCase()),d=+m[2],mi=+m[4]+(+m[5]>=30?1:0);if(mi===60){mi=0;d++}if(d===30){d=0;s=(s+1)%12}
       document.getElementById('ps'+i).value=s;document.getElementById('pd'+i).value=d;document.getElementById('pm'+i).value=mi;document.getElementById('pr'+i).checked=!!m[6];n++}
     document.getElementById('nm').textContent=n===9?'9 gezegen dolduruldu. Kutuları kontrol edip “Ünlüyü ekle” de.':n+' gezegen bulundu, eksikleri elle doldur.'};
-  document.getElementById('na').onclick=()=>{const g=k=>document.getElementById(k).value.trim();const msg=document.getElementById('nm');
+  document.getElementById('na').onclick=()=>{return addCeleb()};const _old=()=>{const g=k=>document.getElementById(k).value.trim();const msg=document.getElementById('nm');
     const name=g('nn'),dm=g('nd').match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
     if(!name||!dm){msg.textContent='Ad ve doğum tarihi (gg.aa.yyyy) gerekli.';return}
     const dd=+dm[1],mm=+dm[2],yy=+dm[3];if(mm<1||mm>12||dd<1||dd>31){msg.textContent='Doğum tarihi geçersiz.';return}
