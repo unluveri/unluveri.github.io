@@ -1118,5 +1118,21 @@
     "r": false
    }
   ]
+ },
+ "beyazit-ozturk": {
+  "h": "184 cm",
+  "job": "Sunucu, Komedyen",
+  "place": "Bolu",
+  "img": "",
+  "credit": "",
+  "sex": "Erkek",
+  "name": "Beyazıt Öztürk",
+  "date": "12 Mart 1969",
+  "ymd": [
+   1969,
+   3,
+   12
+  ],
+  "pl": []
  }
 }
