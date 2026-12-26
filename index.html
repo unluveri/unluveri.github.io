@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232f6fd0'/%3E%3Ctext x='32' y='45' font-family='Arial,sans-serif' font-size='30' font-weight='600' fill='white' text-anchor='middle'%3E%C3%BC%3Ctspan font-size='42' font-weight='800'%3EV%3C/tspan%3E%3C/text%3E%3C/svg%3E">
 <title>Ünlüveri – Türk ünlülerin doğum haritaları</title>
 <meta name="claude:search" content="Ünlüveri, Türk ünlülerin burcunu, doğum tarihini ve gezegen konumlarını gösteren sade bir veritabanı taslağı. Ünlü adıyla arama yapılır, Güneş burcuna göre filtrelenir. Her ünlünün sayfasında bilgi listesi ve gezegen tablosu bulunur. CelebHeights benzeri mavi çubuklu, kart ızgaralı tasarım.">
 <style>
@@ -22,7 +23,7 @@ a{color:var(--link)}
 .bar{background:var(--bar);color:#fff}
 .bar .in{max-width:980px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .logo{font:700 1.35rem Arial,sans-serif;color:#fff;text-decoration:none;letter-spacing:-.2px}
-.logo span{font-weight:400;opacity:.8}
+.logo .lg{display:inline-block;background:#2f6fd0;border-radius:9px;padding:3px 12px 5px;font-weight:600;font-size:1.2rem;opacity:1;letter-spacing:-.2px;line-height:1.25;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}.logo .lg b{font-size:1.8rem;font-weight:800;line-height:1}
 .bar form{flex:1;min-width:200px;display:flex}
 .bar input{flex:1;padding:9px 12px;font:inherit;border:0;border-radius:3px 0 0 3px;background:#fff;color:#222a38}
 .bar button.go{padding:0 14px;border:0;border-radius:0 3px 3px 0;background:var(--bar2);color:#fff;font:inherit;cursor:pointer}
@@ -69,7 +70,7 @@ thead th{background:var(--bg);font-size:.85rem;color:var(--muted)}
 </head>
 <body>
 <div class="bar"><div class="in">
-<a class="logo" href="#" id="logo">Ünlü<span>veri</span></a>
+<a class="logo" href="#" id="logo" aria-label="ünlüVeri"><span class="lg">ünlü<b>V</b>eri</span></a>
 <form id="sf" role="search"><input type="search" id="q" placeholder="Ünlü ara…" aria-label="Ünlü ara"><button class="go" type="submit">Ara</button></form>
 </div></div>
 <nav class="nav" aria-label="Güneş burcuna göre filtrele"><div class="in" id="nav"></div></nav>
